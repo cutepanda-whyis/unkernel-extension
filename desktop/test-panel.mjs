@@ -13,9 +13,13 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawn, execFileSync } from "node:child_process";
 
-const ROOT = "/home/jun/WorkBuddy/2026-12-17-21-41-11/unkernel-extension";
+// Derived from this script's location (desktop/): the delivery dir is its
+// sibling unkernel-extension/, and dev artifacts land next to the script.
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(path.dirname(HERE), "unkernel-extension");
 const mode = process.argv[2] === "reset" ? "reset" : "panel";
 const dark = process.argv[3] === "dark"; // emulate prefers-color-scheme: dark
 const MIME = {
@@ -107,7 +111,7 @@ function mockSource() {
 	})();`;
 }
 
-const ud = `/home/jun/WorkBuddy/2026-12-17-21-41-11/desktop/chrome-panel-${Date.now()}`;
+const ud = path.join(HERE, `chrome-panel-${Date.now()}`);
 const chrome = spawn("google-chrome", [
 	"--headless=new", "--no-sandbox", "--disable-dev-shm-usage", `--user-data-dir=${ud}`,
 	"--remote-debugging-port=0", "--enable-logging=stderr", "--v=0",
@@ -236,7 +240,7 @@ if (mode === "panel") {
 	check(await evaljs(`window.__state.calls.filter((c) => c[0] === "window.close").length >= 3`), "popup closes after starting the reset");
 
 	const shot = await send("Page.captureScreenshot", { format: "png" });
-fs.writeFileSync(`/home/jun/WorkBuddy/2026-12-17-21-41-11/desktop/panel-test${dark ? "-dark" : ""}.png`, Buffer.from(shot.data, "base64"));
+fs.writeFileSync(path.join(HERE, `panel-test${dark ? "-dark" : ""}.png`), Buffer.from(shot.data, "base64"));
 console.log(`screenshot -> desktop/panel-test${dark ? "-dark" : ""}.png`);
 } else {
 	// Seed the origin like a used installation: settings, caches, a data disk
@@ -264,7 +268,7 @@ console.log(`screenshot -> desktop/panel-test${dark ? "-dark" : ""}.png`);
 	await send("Page.navigate", { url: `${ORIGIN}/panel/reset.html` });
 	await new Promise((r) => setTimeout(r, 450)); // mid-run: steps are already ticking
 	const shot = await send("Page.captureScreenshot", { format: "png" });
-fs.writeFileSync(`/home/jun/WorkBuddy/2026-12-17-21-41-11/desktop/reset-test${dark ? "-dark" : ""}.png`, Buffer.from(shot.data, "base64"));
+fs.writeFileSync(path.join(HERE, `reset-test${dark ? "-dark" : ""}.png`), Buffer.from(shot.data, "base64"));
 console.log(`screenshot -> desktop/reset-test${dark ? "-dark" : ""}.png`);
 	await waitFor(`location.pathname === "/desktop/index.html"`, "reset page navigates to the fresh desktop", 20000);
 	const after = await evaljs(`(async () => {

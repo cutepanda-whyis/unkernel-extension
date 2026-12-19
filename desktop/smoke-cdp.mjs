@@ -8,9 +8,13 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 
-const ROOT = "/home/jun/WorkBuddy/2026-12-17-21-41-11/unkernel-extension";
+// Derived from this script's location (desktop/): the delivery dir is its
+// sibling unkernel-extension/, and dev artifacts land next to the script.
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(path.dirname(HERE), "unkernel-extension");
 const args = process.argv.slice(2);
 const ignoreRange = args.includes("--ignore-range");
 const keep = args.includes("--keep");
@@ -55,7 +59,7 @@ await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const port = server.address().port;
 const url = `http://127.0.0.1:${port}/desktop/index.html`;
 
-const ud = `/home/jun/WorkBuddy/2026-12-17-21-41-11/desktop/chrome-cdp-${Date.now()}`;
+const ud = path.join(HERE, `chrome-cdp-${Date.now()}`);
 const chrome = spawn("google-chrome", [
 	"--headless=new", "--no-sandbox", "--disable-dev-shm-usage", `--user-data-dir=${ud}`,
 	"--remote-debugging-port=0", "--enable-logging=stderr", "--v=0",
@@ -130,5 +134,5 @@ for (;;) {
 console.log("---- server requests:"); console.log(reqs.slice(0, 30).join("\n"));
 console.log("---- page logs (last 80):"); console.log(logs.slice(-80).join("\n"));
 if (!keep) { try { ws.close(); } catch {} chrome.kill("SIGKILL"); server.close(); }
-fs.writeFileSync("/home/jun/WorkBuddy/2026-12-17-21-41-11/desktop/smoke-cdp.log", logs.join("\n") + "\n----stderr----\n" + stderr);
+fs.writeFileSync(path.join(HERE, "smoke-cdp.log"), logs.join("\n") + "\n----stderr----\n" + stderr);
 process.exit(0);
