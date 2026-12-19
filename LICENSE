@@ -1,0 +1,59 @@
+unkernel for Chromium — licensing
+=================================
+
+The original code of this extension is MIT licensed. That covers the
+toolbar panel and reset page (panel/), the icons (icons/), and the
+extension's own build tooling and upstream adaptations (desktop/build.sh,
+desktop/sync-upstream.sh, desktop/tools/, desktop/overlay/, desktop/patches/).
+Copyright (c) 2026 the unkernel for Chromium contributors.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+Bundled third-party components
+------------------------------
+
+This extension runs and passes on code that is not ours. Each part keeps its
+own licence; the full texts and notices travel with the package:
+
+- The unkernel desktop page and JavaScript SDK (desktop/, built from
+  https://github.com/pithings/unkernel web/ and js/, Copyright (C) 2026
+  Pooya Parsa): MIT — licenses/LICENSE-MIT.txt, licenses.md.
+- vendor/unkernel-up.wasm and vendor/unkernel-smp.wasm: a Linux 7.3.8
+  kernel (GPL-2.0) with Alpine's BusyBox 1.37.0 (GPL-2.0) and unkernel's
+  glue (GPL-2.0-or-later); the upstream npm package is "MIT AND
+  GPL-2.0-only". Kernel source: https://kernel.org (7.3.8) plus
+  https://github.com/pithings/unkernel/tree/main/kernel/patches/linux;
+  BusyBox source: https://busybox.net and Alpine aports. GPL text:
+  licenses/GPL-2.0.txt.
+- vendor/virgl.mjs, vendor/virgl.wasm and vendor/kwvk-naga.wasm: guest GL
+  renderer and Vulkan shader translator, distributed as GPL-2.0-or-later
+  (with virglrenderer, Emscripten runtime, musl, compiler-rt, naga and Rust
+  dependencies inside; their notices are in licenses.md). Source:
+  https://github.com/pithings/unkernel (gl/, vk/).
+- vendor/alpine.erofs and vendor/debian.erofs: Alpine Linux 3.24 and Debian
+  13 images; the packages inside keep their own licences and their sources
+  are the distributions' (https://alpinelinux.org, https://www.debian.org).
+- The page's JavaScript packages (React, wland, @wterm/dom, Geist fonts,
+  ...) and the desktop themes' fonts, icons and wallpapers (Adwaita,
+  Breeze, Noto, Google Sans Flex, Material Symbols, GNOME and Hanabi
+  wallpapers): see licenses.md and licenses/themes/.
+
+The complete third-party inventory is licenses.md (in this folder) and
+licenses/THIRD-PARTY.md; upstream's own project licence is
+licenses/GPL-2.0.txt (GPL-2.0-or-later unless a file says otherwise).

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -17,6 +17,7 @@
+ import { previewEscape } from "./preview.ts";
+ import { checkSupport } from "./sdk.ts";
+ import { initTheme } from "./themes/index.ts";
+ import { browser, createUi } from "./ui.ts";
++import "./extension-panel.ts";
+ 
+ // A guest page in the preview followed a root-relative link out of
+ // /vm/<id>/<port>/ and the server sent this page: back under the prefix,

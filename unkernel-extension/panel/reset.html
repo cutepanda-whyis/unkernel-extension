@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resetting · unkernel for Chromium</title>
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="reset.css">
+</head>
+<body class="reset-page">
+<main class="reset-card">
+	<header class="reset-head">
+		<img class="logo" src="../icons/icon48.png" width="40" height="40" alt="">
+		<div>
+			<h1>Resetting unkernel</h1>
+			<p id="lead">Erasing all data and preparing a fresh, just-installed desktop…</p>
+		</div>
+	</header>
+
+	<div class="progress" id="progress" role="progressbar" aria-label="Reset progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bar"></span></div>
+
+	<ol class="steps" id="steps"></ol>
+
+	<div class="error-box" id="error" hidden>
+		<p class="error-title">Some data could not be erased; the fresh desktop was not opened.</p>
+		<pre id="error-detail"></pre>
+		<p class="error-hint">Close other extension pages and retry. If it still fails, remove and reload the extension in <code>chrome://extensions</code>.</p>
+		<button id="retry" class="btn btn-primary" type="button">Retry reset</button>
+	</div>
+
+	<p class="reset-foot">The fresh desktop opens automatically once the wipe finishes; keep this tab open.</p>
+</main>
+<script src="reset.js"></script>
+</body>
+</html>

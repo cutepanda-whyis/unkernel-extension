@@ -1,0 +1,197 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Toolbar popup (panel/panel.html) + reset page (panel/reset.html).
+ *
+ * Visual language: Chrome's own WebUI style (the "GM3" Material refresh) —
+ * white surfaces, 8 px radii, Roboto/system type, Google blue/green/red —
+ * NOT the unkernel site's palette. Light and dark follow the system via
+ * prefers-color-scheme, like Chrome's own popups.
+ *
+ * Maintainability: every colour/decision is a token in the two blocks below;
+ * retune the whole popup from one place. This file is extension-owned and
+ * has no upstream counterpart — the only assets it touches are our generated
+ * icons (../icons/icon*.png), so upstream re-syncs never touch it.
+ */
+:root {
+	color-scheme: light dark;
+
+	/* Surfaces & text */
+	--surface: #ffffff;
+	--surface-2: #f1f3f4;   /* tonal fill: status chip, hovers, notes */
+	--surface-3: #e8eaed;   /* pressed state, progress track */
+	--page-bg: #f1f3f4;     /* full-page backdrop (reset page): slightly darker than the card */
+	--fg: #1f1f1f;
+	--fg-2: #444746;
+	--fg-3: #5f6368;
+	--hairline: #dadce0;
+	--shadow: 0 1px 3px rgba(60, 64, 67, .18), 0 4px 14px rgba(60, 64, 67, .14);
+
+	/* GM3 primary (blue) */
+	--primary-bg: #0b57d0;
+	--primary-bg-hover: #0842b0;
+	--primary-fg: #ffffff;
+
+	/* GM3 error (red) */
+	--danger-bg: #b3261e;
+	--danger-bg-hover: #a2221a;
+	--danger-fg: #ffffff;
+	--danger-text: #b3261e;
+	--err-container: #fce8e6;
+	--on-err-container: #410e0b;
+
+	/* Status colours (Google palette) */
+	--dot-ok: #34a853;
+	--dot-starting: #f9ab00;
+	--dot-info: #1a73e8;    /* suspended / paused */
+	--dot-err: #d93025;
+	--idle-dot: #9aa0a6;
+
+	/* Tonal supports */
+	--ok-container: #e6f4ea;
+	--ok-text: #188038;
+
+	@media (prefers-color-scheme: dark) {
+		--surface: #292a2d;
+		--surface-2: #3c4043;   /* Chrome dark hover tone */
+		--surface-3: #47484b;
+		--page-bg: #202124;     /* darker than the card, like Chrome's dark pages */
+		--fg: #e3e3e3;
+		--fg-2: #c4c7c5;
+		--fg-3: #9aa0a6;
+		--hairline: #3c4043;
+		--shadow: 0 1px 3px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .3);
+
+		--primary-bg: #8ab4f8;          /* Google Blue 300: crisper than pastel #a8c7fa on #292a2d */
+		--primary-bg-hover: #9dc3fa;
+		--primary-fg: #062e6f;
+
+		--danger-bg: #f2b8b5;
+		--danger-bg-hover: #f6c1be;
+		--danger-fg: #410e0b;
+		--danger-text: #f2b8b5;
+		--err-container: #601410;
+		--on-err-container: #f9dedc;
+
+		--dot-ok: #6dd58c;
+		--dot-starting: #fdd663;
+		--dot-info: #a8c7fa;
+		--dot-err: #f28b82;
+		--idle-dot: #9aa0a6;
+
+		--ok-container: #14351f;
+		--ok-text: #6dd58c;
+	}
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+
+body {
+	width: 320px;
+	background: var(--surface);
+	color: var(--fg);
+	font: 13px/1.45 Roboto, "Segoe UI", system-ui, -apple-system, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+.panel { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ---- header ------------------------------------------------------------ */
+.head { display: flex; align-items: center; gap: 10px; padding: 2px 2px 0; }
+.logo { width: 28px; height: 28px; flex: none; image-rendering: pixelated; border-radius: 6px; }
+.titles { min-width: 0; }
+h1 { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--fg); }
+.brand-sub { color: var(--fg-3); font-weight: 400; }
+.tagline { margin: 1px 0 0; font-size: 11px; color: var(--fg-3); }
+
+/* ---- status chip -------------------------------------------------------- */
+.status {
+	display: flex; align-items: center; gap: 10px;
+	min-height: 44px; padding: 8px 12px;
+	background: var(--surface-2);
+	border-radius: 8px;
+}
+.status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--idle-dot); flex: none; }
+.status[data-tone="ok"] .dot { background: var(--dot-ok); }
+.status[data-tone="starting"] .dot { background: var(--dot-starting); animation: pulse 1.1s ease-in-out infinite; }
+.status[data-tone="warn"] .dot { background: var(--dot-info); }
+.status[data-tone="err"] .dot { background: var(--dot-err); }
+.status-main { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.status-text { font-size: 13px; font-weight: 500; color: var(--fg); }
+.status-sub { font-size: 11px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-sub:empty { display: none; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* ---- buttons ------------------------------------------------------------ */
+.btn {
+	display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+	height: 34px; padding: 0 14px;
+	font: inherit; font-weight: 500; color: var(--primary-bg);
+	background: transparent; border: none; border-radius: 8px;
+	cursor: pointer;
+	transition: background .1s ease, box-shadow .1s ease;
+}
+.btn:hover:not(:disabled) { background: color-mix(in srgb, currentColor 8%, transparent); }
+.btn:focus-visible { outline: 2px solid var(--primary-bg); outline-offset: 2px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn-primary { background: var(--primary-bg); color: var(--primary-fg); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-bg-hover); }
+.btn-open { width: 100%; height: 38px; font-size: 13.5px; }
+.btn-open svg { width: 18px; height: 18px; }
+
+/* Chrome menu rows: the power actions */
+.menu { display: flex; flex-direction: column; gap: 2px; margin: -2px; }
+.row {
+	display: flex; align-items: center; gap: 12px;
+	width: 100%; height: 40px; padding: 0 12px;
+	font: inherit; color: var(--fg); text-align: left;
+	background: transparent; border: none; border-radius: 8px;
+	cursor: pointer;
+	transition: background .1s ease;
+}
+.row:hover:not(:disabled) { background: var(--surface-2); }
+.row:focus-visible { outline: 2px solid var(--primary-bg); outline-offset: -2px; }
+.row:disabled { opacity: .45; cursor: default; }
+.row svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--fg-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.row:disabled svg { stroke: currentColor; }
+
+/* ---- feedback note ------------------------------------------------------ */
+.note {
+	margin: 0; padding: 8px 12px;
+	font-size: 12px; line-height: 1.4;
+	color: var(--fg-2);
+	background: var(--surface-2);
+	border-radius: 8px;
+}
+.note[data-tone="ok"] { background: var(--ok-container); color: var(--ok-text); }
+.note[data-tone="err"] { background: var(--err-container); color: var(--on-err-container); }
+
+/* ---- reset (danger zone) ------------------------------------------------ */
+.danger { margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--hairline); }
+.danger-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.danger-title { font-size: 13px; font-weight: 500; color: var(--fg); }
+.danger-desc { max-width: 190px; font-size: 11px; line-height: 1.35; color: var(--fg-3); }
+.btn-danger { padding: 0 12px; font-size: 12.5px; color: var(--danger-text); }
+.btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger-text) 8%, transparent); }
+
+.confirm {
+	padding: 12px;
+	background: var(--err-container);
+	color: var(--on-err-container);
+	border-radius: 12px;
+}
+.confirm-title { margin: 0 0 4px; font-size: 13px; font-weight: 500; color: var(--on-err-container); }
+.confirm-desc { margin: 0 0 10px; font-size: 12px; line-height: 1.45; color: color-mix(in srgb, var(--on-err-container) 88%, transparent); }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.confirm .btn-ghost { color: var(--on-err-container); } /* neutral tone inside the red container, not primary blue */
+.btn-ghost { color: var(--primary-bg); }
+.btn-danger-solid { background: var(--danger-bg); color: var(--danger-fg); }
+.btn-danger-solid:hover:not(:disabled) { background: var(--danger-bg-hover); }
+/* Filled buttons keep their shape when disabled (GM3 state layer: dim the
+   content, not the whole button — plain opacity turns them muddy in dark). */
+.btn-primary:disabled, .btn-danger-solid:disabled { opacity: 1; }
+.btn-primary:disabled { background: color-mix(in srgb, var(--primary-bg) 20%, var(--surface)); color: color-mix(in srgb, var(--primary-fg) 38%, var(--surface)); }
+.btn-danger-solid:disabled { background: color-mix(in srgb, var(--danger-bg) 20%, var(--surface)); color: color-mix(in srgb, var(--danger-fg) 38%, var(--surface)); }

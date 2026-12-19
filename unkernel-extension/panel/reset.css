@@ -1,0 +1,127 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Reset page (panel/reset.html) layout: full-tab card + step list.
+ *
+ * Shares panel.css's Chrome WebUI (GM3) tokens — this file adds no colours
+ * of its own, it only composes them (page = tonal surface, card = surface,
+ * progress = primary, failure = error container). Tune colours from
+ * panel.css's token blocks only.
+ */
+body.reset-page {
+	width: auto;
+	min-width: 320px;
+	min-height: 100vh;
+	margin: 0;
+	padding: 28px 18px;
+	display: grid;
+	place-items: center;
+	background: var(--page-bg); /* Chrome settings-style page backdrop: darker than the card in dark mode */
+	color: var(--fg);
+}
+
+.reset-card {
+	width: min(460px, 100%);
+	padding: 22px 22px 16px;
+	background: var(--surface);
+	border-radius: 16px; /* GM3 large shape */
+	box-shadow: var(--shadow);
+}
+
+.reset-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.reset-head .logo { width: 40px; height: 40px; border-radius: 8px; }
+.reset-head h1 { margin: 0; font-size: 16px; font-weight: 500; }
+#lead { margin: 2px 0 0; font-size: 12px; color: var(--fg-3); }
+
+.progress {
+	height: 6px;
+	margin-bottom: 14px;
+	background: var(--surface-3);
+	border-radius: 999px;
+	overflow: hidden;
+}
+.progress span {
+	display: block;
+	width: 0%;
+	height: 100%;
+	background: var(--primary-bg);
+	border-radius: inherit;
+	transition: width .25s ease;
+}
+
+.steps { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.steps li {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	padding: 6px 8px;
+	border-radius: 8px;
+	font-size: 12.5px;
+	color: var(--fg-2);
+}
+.steps li .ico {
+	position: relative;
+	top: 2px;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	display: grid;
+	place-items: center;
+	font-size: 11px;
+}
+.steps li .label { flex: none; }
+.steps li .detail {
+	margin-left: auto;
+	max-width: 64%;
+	font-size: 11px;
+	color: var(--fg-3);
+	text-align: right;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.steps li[data-state="active"] { color: var(--fg); background: var(--surface-2); }
+.steps li[data-state="active"] .ico::before {
+	content: "";
+	width: 10px;
+	height: 10px;
+	border: 2px solid color-mix(in srgb, var(--primary-bg) 25%, transparent);
+	border-top-color: var(--primary-bg);
+	border-radius: 50%;
+	animation: reset-spin .7s linear infinite;
+}
+.steps li[data-state="done"] { color: var(--fg-3); }
+.steps li[data-state="done"] .ico::before { content: "✓"; color: var(--ok-text); font-weight: 700; }
+.steps li[data-state="fail"] { color: var(--danger-text); }
+.steps li[data-state="fail"] .ico::before { content: "✕"; color: var(--dot-err); font-weight: 700; }
+.steps li[data-state="fail"] .detail { color: color-mix(in srgb, var(--danger-text) 80%, transparent); }
+
+@keyframes reset-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+	.steps li[data-state="active"] .ico::before { animation: none; }
+	.progress span { transition: none; }
+}
+
+.error-box {
+	margin: 4px 0 12px;
+	padding: 12px;
+	background: var(--err-container);
+	color: var(--on-err-container);
+	border-radius: 12px;
+}
+.error-title { margin: 0 0 6px; font-size: 12.5px; font-weight: 500; color: var(--on-err-container); }
+#error-detail {
+	margin: 0 0 8px;
+	padding: 8px;
+	max-height: 9rem;
+	overflow: auto;
+	font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	color: var(--on-err-container);
+	background: color-mix(in srgb, var(--on-err-container) 8%, transparent);
+	border-radius: 8px;
+}
+.error-hint { margin: 0 0 10px; font-size: 11.5px; line-height: 1.5; color: color-mix(in srgb, var(--on-err-container) 80%, transparent); }
+.error-hint code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--on-err-container); font-weight: 500; }
+
+.reset-foot { margin: 2px 0 0; font-size: 11px; color: var(--fg-3); text-align: center; }

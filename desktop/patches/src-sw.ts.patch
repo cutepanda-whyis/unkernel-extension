@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+--- a/src/sw.ts
++++ b/src/sw.ts
+@@ -10,8 +10,9 @@
+ /** The tab came back after this long: check for a new vm-sw.js again. */
+ const RECHECK_MS = 3600_000;
+ 
+-/** Service workers exist (secure contexts: https, localhost). */
+-export const swSupported = (): boolean => typeof navigator !== "undefined" && "serviceWorker" in navigator && isSecureContext;
++/** Service workers exist (secure contexts: https, localhost). The Chrome extension page (chrome-extension://) has none: the guest preview is off there. */
++export const swSupported = (): boolean => typeof navigator !== "undefined" && "serviceWorker" in navigator && isSecureContext
++	&& typeof location !== "undefined" && !/^(chrome|moz|safari-web)-extension:$/.test(location.protocol);
+ 
+ let reg: Promise<ServiceWorkerRegistration> | null = null;
+ /** When this page last looked for a new vm-sw.js. */

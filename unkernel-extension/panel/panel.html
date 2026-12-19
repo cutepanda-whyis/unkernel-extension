@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unkernel for Chromium</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<main class="panel">
+	<header class="head">
+		<img class="logo" src="../icons/icon32.png" width="28" height="28" alt="">
+		<div class="titles">
+			<h1>unkernel <span class="brand-sub">for Chromium</span></h1>
+			<p class="tagline">Real Linux in your browser</p>
+		</div>
+	</header>
+
+	<div class="status" id="status" data-tone="idle" role="status" aria-live="polite">
+		<span class="dot" aria-hidden="true"></span>
+		<span class="status-main">
+			<span class="status-text" id="status-text">Detecting desktop…</span>
+			<span class="status-sub" id="status-sub"></span>
+		</span>
+	</div>
+
+	<button id="open" class="btn btn-primary btn-open" type="button">
+		<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="9" rx="1.6"/><path d="M5.5 14h5M8 11.75V14"/></svg>
+		<span id="open-label">Open desktop</span>
+	</button>
+
+	<nav class="menu" role="group" aria-label="Power actions">
+		<button id="reboot" class="row" type="button" disabled>
+			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.6-3.74"/><path d="M13.4 2.4v3.2h-3.2"/></svg>
+			<span>Restart</span>
+		</button>
+		<button id="suspend" class="row" type="button" disabled>
+			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.7 10.3A5.3 5.3 0 0 1 5.7 3.3a5.3 5.3 0 1 0 7 7Z"/></svg>
+			<span>Suspend</span>
+		</button>
+		<button id="poweroff" class="row" type="button" disabled>
+			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v5.1"/><path d="M4.5 4.4a5.1 5.1 0 1 0 7 0"/></svg>
+			<span>Shut down</span>
+		</button>
+	</nav>
+
+	<p class="note" id="note" role="status" aria-live="polite" hidden></p>
+
+	<section class="danger" aria-label="Reset">
+		<div class="danger-row" id="reset-intro">
+			<div>
+				<div class="danger-title">Reset</div>
+				<div class="danger-desc">Erase all data and restore the just-installed state</div>
+			</div>
+			<button id="reset" class="btn btn-danger" type="button">Reset</button>
+		</div>
+		<div class="confirm" id="reset-confirm" hidden>
+			<p class="confirm-title">Erase all data?</p>
+			<p class="confirm-desc">This closes every desktop tab and erases all data disks, settings, sessions, downloads and caches, then opens a fresh, just-installed desktop. This cannot be undone.</p>
+			<div class="confirm-actions">
+				<button id="reset-cancel" class="btn btn-ghost" type="button">Cancel</button>
+				<button id="reset-go" class="btn btn-danger-solid" type="button">Erase and reset</button>
+			</div>
+		</div>
+	</section>
+</main>
+<script src="panel.js"></script>
+</body>
+</html>
