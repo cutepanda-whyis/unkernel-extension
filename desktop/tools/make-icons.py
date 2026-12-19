@@ -5,8 +5,9 @@
 # upstream assets/ tree). Pure stdlib (no Pillow / rsvg needed): the logo is
 # a 32x32 grid of crisp <rect>s, so we paint the grid and scale it.
 #
-# Usage: python3 desktop/tools/make-icons.py [logo.svg] [out-dir]
-# Defaults: desktop/assets/logo.svg -> unkernel-extension/icons
+# Usage: python3 desktop/tools/make-icons.py [logo.svg] [out-dir] [sizes]
+# Defaults: desktop/assets/logo.svg -> unkernel-extension/icons -> 16,32,48,128
+# The optional sizes argument is a comma list (e.g. "300" for the store logo).
 # Called (non-fatally) by desktop/build.sh so a refreshed upstream logo flows
 # into the extension icons.
 import os
@@ -116,9 +117,10 @@ def write_png(path, px, size):
 def main():
 	logo = sys.argv[1] if len(sys.argv) > 1 else LOGO
 	out = sys.argv[2] if len(sys.argv) > 2 else OUT
+	sizes = tuple(int(s) for s in sys.argv[3].split(",")) if len(sys.argv) > 3 else SIZES
 	grid, vw, vh = parse_logo(logo)
 	os.makedirs(out, exist_ok=True)
-	for size in SIZES:
+	for size in sizes:
 		px = render(grid, vw, vh, size)
 		dest = os.path.join(out, f"icon{size}.png")
 		write_png(dest, px, size)
