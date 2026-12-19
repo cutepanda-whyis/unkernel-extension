@@ -41,6 +41,16 @@ const latin1 = new TextDecoder("latin1");
 const ipStr = (ip: number) => `${ip >>> 24}.${(ip >>> 16) & 255}.${(ip >>> 8) & 255}.${ip & 255}`;
 const normName = (s: string) => s.toLowerCase().replace(/\.$/, "");
 
+// A dotted-quad IPv4 literal (never a DNS name: lookup refuses it, connect
+// treats it as a raw-IP host, fetchFor must not treat it as a name).
+const IPV4 = /^\d+\.\d+\.\d+\.\d+$/;
+// A real DNS hostname (letters, digits, hyphen, dot): the only guest-supplied
+// names that may become placeholders and reach the privileged fetch URL's
+// authority. Everything else ('host:port', '/', '@', spaces, control chars)
+// would rewrite the authority of the fetched URL and bypass the connect-path
+// port-80-only control (audit: net-fetchbridge.dns-name-url-port-injection).
+const HOSTNAME = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.?$/;
+
 interface BridgeRequest {
 	method: string;
 	path: string;
@@ -98,6 +108,13 @@ function serve(hostName: string, port: number, ev: NetConnectionEvents, opts: Br
 		for (const [k, v] of req.headers) {
 			if (HOP_HEADERS.has(k)) continue;
 			if (FORWARD_HEADERS.includes(k)) headers.append(k, v);
+		}
+		// Defense in depth (audit: net-fetchbridge.dns-name-url-port-injection):
+		// the authority must be a validated hostname, a dotted-quad raw IP or a
+		// documented loopback name -- refuse anything that could rewrite the URL
+		// authority (e.g. a ':port' suffix) even if a caller ever bypasses lookup.
+		if (hostName !== "127.0.0.1" && hostName !== "localhost" && !IPV4.test(hostName) && !HOSTNAME.test(hostName)) {
+			throw new Error(`bridge: refusing non-hostname authority ${JSON.stringify(hostName)}`);
 		}
 		const portPart = port === 80 ? "" : `:${port}`;
 		if (hostName === "127.0.0.1" || hostName === "localhost") {
@@ -257,7 +274,11 @@ export function httpBridgeBackend(opts: { log?: (m: string) => void; credentials
 	return {
 		lookup(name: string) {
 			const n = normName(name);
-			if (!n || /^\d+\.\d+\.\d+\.\d+$/.test(n)) return Promise.reject({ code: "ENOTFOUND" });
+			if (!n || IPV4.test(n)) return Promise.reject({ code: "ENOTFOUND" });
+			// Only real hostnames may become placeholders (audit:
+			// net-fetchbridge.dns-name-url-port-injection): 'host:port' and any
+			// other authority-changing characters are refused as ENOTFOUND.
+			if (!HOSTNAME.test(n)) return Promise.reject({ code: "ENOTFOUND" });
 			return Promise.resolve([allocIp(n)]);
 		},
 		connect(addr: { host: string; port: number }, ev: NetConnectionEvents): NetConnection {
