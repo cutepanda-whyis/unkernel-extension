@@ -20,6 +20,18 @@ import { spawn, execFileSync } from "node:child_process";
 // sibling unkernel-extension/, and dev artifacts land next to the script.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(path.dirname(HERE), "unkernel-extension");
+
+// Headless Chrome/Chromium, found in PATH (override with CHROME_BIN).
+function findChrome() {
+	for (const name of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"]) {
+		try {
+			execFileSync(name, ["--version"], { stdio: "ignore" });
+			return name;
+		} catch {}
+	}
+	throw new Error("no Chrome/Chromium in PATH (tried google-chrome, google-chrome-stable, chromium, chromium-browser, chrome; set CHROME_BIN)");
+}
+const chromeBin = process.env.CHROME_BIN || findChrome();
 const mode = process.argv[2] === "reset" ? "reset" : "panel";
 const dark = process.argv[3] === "dark"; // emulate prefers-color-scheme: dark
 const MIME = {
@@ -112,7 +124,7 @@ function mockSource() {
 }
 
 const ud = path.join(HERE, `chrome-panel-${Date.now()}`);
-const chrome = spawn("google-chrome", [
+const chrome = spawn(chromeBin, [
 	"--headless=new", "--no-sandbox", "--disable-dev-shm-usage", `--user-data-dir=${ud}`,
 	"--remote-debugging-port=0", "--enable-logging=stderr", "--v=0",
 	"--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",

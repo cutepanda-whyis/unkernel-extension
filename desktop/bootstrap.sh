@@ -19,7 +19,14 @@ ASSETS="unkernel-up.wasm unkernel-smp.wasm virgl.mjs virgl.wasm kwvk-naga.wasm a
 fetch() { # fetch <url> <dest>
 	if [ ! -s "$2" ]; then
 		echo "bootstrap: fetching $2"
-		curl -fL --retry 3 --retry-delay 2 -o "$2.part" "$1"
+		if command -v curl >/dev/null 2>&1; then
+			curl -fL --retry 3 --retry-delay 2 -o "$2.part" "$1"
+		elif command -v wget >/dev/null 2>&1; then
+			wget -q -O "$2.part" "$1"
+		else
+			echo "bootstrap: need curl or wget to fetch $1" >&2
+			return 1
+		fi
 		mv "$2.part" "$2"
 	fi
 }

@@ -43,19 +43,53 @@ for (const rel of [
 	}
 }
 
-// Copies use rsync, not node's fs.copyFileSync: this workspace's node shim
-// aborts on copyFileSync (the same reason vite.config.ts sets publicDir: false).
+// Copies prefer rsync (fast, and this workspace's node shim aborts on
+// fs.copyFileSync — the same reason vite.config.ts sets publicDir: false),
+// but fall back to node's fs on machines without rsync. Set
+// SYNC_UPSTREAM_NO_RSYNC=1 to test the fallback locally.
+
+let useRsync = process.env.SYNC_UPSTREAM_NO_RSYNC !== "1";
+if (useRsync) {
+	try {
+		execFileSync("rsync", ["--version"], { stdio: "ignore" });
+	} catch {
+		useRsync = false;
+	}
+}
 
 /** Mirror src/ into dst/ (deleting extras), keeping excluded top-level names. */
 function mirror(src, dst, excludeTop = []) {
-	const args = ["-a", "--delete"];
-	for (const name of excludeTop) args.push(`--exclude=/${name}`);
-	execFileSync("rsync", [...args, `${src}/`, `${dst}/`], { stdio: "inherit" });
+	if (useRsync) {
+		const args = ["-a", "--delete"];
+		for (const name of excludeTop) args.push(`--exclude=/${name}`);
+		execFileSync("rsync", [...args, `${src}/`, `${dst}/`], { stdio: "inherit" });
+		return;
+	}
+	// Portable fallback: rebuild dst from src, temporarily stashing the
+	// excluded top-level names (a same-disk rename keeps node_modules cheap).
+	const stash = path.join(path.dirname(dst), `.sync-stash-${process.pid}`);
+	fs.mkdirSync(stash, { recursive: true });
+	const kept = [];
+	for (const name of excludeTop) {
+		const p = path.join(dst, name);
+		if (fs.existsSync(p)) {
+			fs.renameSync(p, path.join(stash, name));
+			kept.push(name);
+		}
+	}
+	fs.rmSync(dst, { recursive: true, force: true });
+	fs.cpSync(src, dst, { recursive: true });
+	for (const name of kept) fs.renameSync(path.join(stash, name), path.join(dst, name));
+	fs.rmSync(stash, { recursive: true, force: true });
 }
 
 /** Copy overlay files over desktop/ without deleting anything. */
 function overlay(src, dst) {
-	execFileSync("rsync", ["-a", `${src}/`, `${dst}/`], { stdio: "inherit" });
+	if (useRsync) {
+		execFileSync("rsync", ["-a", `${src}/`, `${dst}/`], { stdio: "inherit" });
+		return;
+	}
+	fs.cpSync(src, dst, { recursive: true, force: true });
 }
 
 console.log(`sync-upstream: upstream = ${upstream}`);

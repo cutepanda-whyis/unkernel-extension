@@ -9,12 +9,24 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 
 // Derived from this script's location (desktop/): the delivery dir is its
 // sibling unkernel-extension/, and dev artifacts land next to the script.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(path.dirname(HERE), "unkernel-extension");
+
+// Headless Chrome/Chromium, found in PATH (override with CHROME_BIN).
+function findChrome() {
+	for (const name of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"]) {
+		try {
+			execFileSync(name, ["--version"], { stdio: "ignore" });
+			return name;
+		} catch {}
+	}
+	throw new Error("no Chrome/Chromium in PATH (tried google-chrome, google-chrome-stable, chromium, chromium-browser, chrome; set CHROME_BIN)");
+}
+const chromeBin = process.env.CHROME_BIN || findChrome();
 const args = process.argv.slice(2);
 const ignoreRange = args.includes("--ignore-range");
 const keep = args.includes("--keep");
@@ -60,7 +72,7 @@ const port = server.address().port;
 const url = `http://127.0.0.1:${port}/desktop/index.html`;
 
 const ud = path.join(HERE, `chrome-cdp-${Date.now()}`);
-const chrome = spawn("google-chrome", [
+const chrome = spawn(chromeBin, [
 	"--headless=new", "--no-sandbox", "--disable-dev-shm-usage", `--user-data-dir=${ud}`,
 	"--remote-debugging-port=0", "--enable-logging=stderr", "--v=0",
 	...(extra.length ? extra : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]),

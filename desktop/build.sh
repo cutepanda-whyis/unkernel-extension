@@ -37,8 +37,17 @@ mkdir -p "$EXT/licenses/themes"
 cp "$ROOT/desktop/LICENSE" "$EXT/licenses/GPL-2.0.txt"
 cp "$ROOT/desktop/LICENSE-MIT" "$EXT/licenses/LICENSE-MIT.txt"
 cp "$ROOT/desktop/THIRD-PARTY.md" "$EXT/licenses/THIRD-PARTY.md"
-rsync -a --prune-empty-dirs --include='*/' --include='NOTICE.md' --include='LICENSE*' --include='OFL*.txt' --exclude='*' \
-	"$ROOT/desktop/web/src/themes/" "$EXT/licenses/themes/"
+if command -v rsync >/dev/null 2>&1; then
+	rsync -a --prune-empty-dirs --include='*/' --include='NOTICE.md' --include='LICENSE*' --include='OFL*.txt' --exclude='*' \
+		"$ROOT/desktop/web/src/themes/" "$EXT/licenses/themes/"
+else
+	# Portable fallback: copy only the licence/notice files, keeping the tree.
+	(cd "$ROOT/desktop/web/src/themes" && find . -type f \( -name 'NOTICE.md' -o -name 'LICENSE*' -o -name 'OFL*.txt' \)) \
+		| while IFS= read -r f; do
+			mkdir -p "$EXT/licenses/themes/$(dirname "$f")"
+			cp "$ROOT/desktop/web/src/themes/$f" "$EXT/licenses/themes/$f"
+		done
+fi
 # LICENSE and README live at the repo root; the built extension stays self-contained.
 cp "$ROOT/LICENSE" "$EXT/LICENSE"
 cp "$ROOT/README.md" "$EXT/README.md"
