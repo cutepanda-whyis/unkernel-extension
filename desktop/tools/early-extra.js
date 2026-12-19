@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Appended to the generated early.js (desktop/tools/prepare-web.mjs) after
 // index.html's inline early script: the boot-error card's inline
 // onclick="location.reload()" is forbidden by the MV3 CSP (script-src

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Regression tests for the net-fetchbridge DNS-name/URL-authority injection fix
 // (audit finding net-fetchbridge.dns-name-url-port-injection, run 1, medium).
 //

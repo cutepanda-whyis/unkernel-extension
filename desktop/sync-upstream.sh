@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: MIT
 # Refresh desktop/{web,js,assets} from the pristine upstream source (default:
 # newest vendor/src/unkernel-*), then re-apply desktop/overlay and
 # desktop/patches and the index.html/package.json transforms.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Minimal static file server with Range support (for the smoke test).
 import http from "node:http";
 import { createReadStream, statSync } from "node:fs";

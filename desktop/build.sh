@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: MIT
 # Rebuild the extension's desktop page: sync upstream + overlay + patches
 # (desktop/sync-upstream.sh), Vite build (desktop/web) -> unkernel-extension/desktop/,
 # and the public/ files copied with cp after Vite (see vite.config.ts:

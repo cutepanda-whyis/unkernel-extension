@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Node smoke test for the unkernel extension's fetch bridge.
 // Requires JSPI: node --experimental-wasm-jspi
 import { createKernel, NetStack } from "../unkernel-extension/vendor/web.mjs";

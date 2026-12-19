@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Dev check for the extension's toolbar popup and reset page without a real
 // extension context: serves unkernel-extension/ over plain HTTP, injects a
 // mock chrome.* API into every page (Page.addScriptToEvaluateOnNewDocument)

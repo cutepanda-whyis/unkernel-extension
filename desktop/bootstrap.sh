@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: MIT
 # Fetch what this repo does not commit: the pristine upstream source tree
 # (vendor/src/unkernel-<tag>/, read by desktop/tools/sync-upstream.mjs) and the
 # release binaries the desktop page loads at runtime (unkernel-extension/vendor/).

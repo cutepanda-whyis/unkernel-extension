@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Headless CDP smoke test of the built extension page over plain HTTP.
 // Starts a static server (optionally ignoring Range, to exercise the blob:
 // fallback like chrome-extension://), launches headless Chrome with remote

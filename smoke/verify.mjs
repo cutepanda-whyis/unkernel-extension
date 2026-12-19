@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Debian/Alpine distro verification. The distro image arrives on STDIN,
 // piped by the caller (`cat vendor/X.erofs | node verify-stdin.mjs distro`):
 // node's fs in this sandbox cannot reliably see freshly-written files, but a

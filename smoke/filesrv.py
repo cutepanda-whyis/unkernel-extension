@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 #!/usr/bin/env python3
 # Static file server with Range support (python twin of smoke/filesrv.mjs).
 # Rationale: node's fs.stat in this sandbox transiently ENOENTs on the big
